@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, workspace preferences, active skills, custom instructions, and subscription state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "language": { "type": "string", "enum": ["en", "es", "fr", "ja", "hi"] },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "activeSkills": { "type": "array" },
+        "customInstructions": { "type": "string", "maxLength": 12000 },
+        "memoryBytesUsed": { "type": "number" },
+        "pushRemindersEnabled": { "type": "boolean" },
+        "subscriptionTier": { "type": "string", "enum": ["free", "pro_monthly", "pro_yearly"] },
+        "subscriptionStatus": { "type": "string", "enum": ["none", "active", "canceled"] },
+        "currentPeriodEnd": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "language", "theme", "activeSkills", "customInstructions", "memoryBytesUsed", "pushRemindersEnabled", "subscriptionTier", "subscriptionStatus", "currentPeriodEnd", "createdAt", "updatedAt"]
+    },
+    "MemoryEntry": {
+      "title": "MemoryEntry",
+      "description": "Long-term user preference or fact stored in the 10MB per-user Memory Bank.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 32000 },
+        "source": { "type": "string", "enum": ["manual", "addinmemory", "imported"] },
+        "tag": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "byteSize": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "content", "source", "tag", "byteSize", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Saved DETON 1 chat thread metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "messageCount": { "type": "number" },
+        "byteSize": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "messageCount", "byteSize", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a DETON 1 conversation.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "convId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 64000 },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video"] },
+        "mediaId": { "type": "string", "maxLength": 128 },
+        "byteSize": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "convId", "role", "text", "mediaType", "mediaId", "byteSize", "createdAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Metadata for generated image or video in the user's Gallery.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "aspectRatio": { "type": "string", "maxLength": 16 },
+        "duration": { "type": "string", "maxLength": 16 },
+        "model": { "type": "string", "maxLength": 64 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "byteSize": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "prompt", "mediaType", "aspectRatio", "duration", "model", "url", "byteSize", "createdAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Immutable USD subscription payment receipt.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "enum": ["pro_monthly", "pro_yearly"] },
+        "planLabel": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "amountUsd": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD"] },
+        "status": { "type": "string", "enum": ["paid"] },
+        "cardLast4": { "type": "string", "minLength": 4, "maxLength": 4, "pattern": "^[0-9]{4}$" },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "planId", "planLabel", "amountUsd", "currency", "status", "cardLast4", "invoiceNumber", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, skills, custom instructions, 10MB memory byte counter, and subscription tier."
+    },
+    "/users/{uid}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryEntry" },
+      "description": "Long-term memories saved manually or via @addinmemory."
+    },
+    "/users/{uid}/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Chat threads with DETON 1."
+    },
+    "/users/{uid}/conversations/{convId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a DETON 1 chat thread."
+    },
+    "/users/{uid}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Generated image and video gallery metadata."
+    },
+    "/users/{uid}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Immutable USD subscription payment history."
+    }
+  }
+}
